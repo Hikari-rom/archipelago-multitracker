@@ -338,7 +338,7 @@ déconnexions) et `state.json`. Les regroupements de slots par joueur peuvent ê
 ```
 `blockers` : `single` (un seul de ces items suffit), `set` (`items: [[nom, nombre], …]`, il les faut tous), `many`
 (trop long à calculer), `none` (hors logique même avec tous les items restants). Absent quand l'analyse n'a pas
-encore tourné.
+encore tourné. Un item du slot lui-même indiqué sur ce check n'en fait jamais partie (il est derrière, D44).
 
 ## Checks épinglés (D31)
 

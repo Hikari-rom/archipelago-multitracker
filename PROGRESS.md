@@ -46,6 +46,8 @@
    des objets (progression, utile, piège) dans l'onglet Hints des cartes (v0.2.27).
    2026-11-25 : but AEMinecraft compté comme le mod (advancements faits en jeu : ni kills, ni checks validés par un
    collect ou un release, repérés par la room complète, D43).
+   2026-12-06 : ce qui bloque un indice ne propose plus l'item caché derrière ce même check (Pokemon Black and White :
+   Quake Badge à Icirrus Gym affiché « bloqué par Quake Badge », au lieu de Blue Card + Oak's Letter) (D44).
 1. M0 à M19 faits (M11 vérifié sur la vraie room éveillée le 2026-10-11 ; M16 : page « Journal », logs en direct ;
    M17 : totaux, fil des items reçus, tri au choix, barres vert/bleu ; M18 : page « Objectifs » ; M19 : page
    « Historique », bouton maison, jeu actif choisi à la main, mode compact).

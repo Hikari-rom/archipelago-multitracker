@@ -21,6 +21,8 @@ class LogicRequest:
     seed_name: str | None = None
     checksum: str | None = None  # datapackage checksum of the game in the room (RoomInfo); "" = unknown, None = no check
     explain: set[int] = field(default_factory=set)  # locations (hinted ones) to say what blocks, when out of logic
+    # location id -> item id of the slot itself hinted there: left out of what could unlock that location
+    placed: dict[int, int] = field(default_factory=dict)
     goal: dict[str, Any] = field(default_factory=dict)  # victory chosen by hand: {option: value} (D34)
 
 

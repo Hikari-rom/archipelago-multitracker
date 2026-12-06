@@ -206,6 +206,7 @@ class UTLogicEngine(LogicEngine):
                "items": request.items, "missing": sorted(request.missing),
                "checked": sorted(request.checked), "seed_name": request.seed_name,
                "checksum": request.checksum, "explain": sorted(request.explain),
+               "placed": {str(loc): item for loc, item in sorted(request.placed.items())},
                "goal": dict(request.goal)}
         if self._timeouts.get(request.slot_name, 0) >= self.MAX_TIMEOUTS:
             return LogicResult("error", message=f"Le calcul de logique dépasse {self.timeout / 60:.0f} min pour ce "

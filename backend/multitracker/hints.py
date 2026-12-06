@@ -37,6 +37,14 @@ def hinted_locations(st, finder: int | None = None) -> set[int]:
     return {int(h["location"]) for h in st.hints if h.get("finding_player") == finder and not h.get("found")}
 
 
+def hinted_own_items(st, finder: int | None = None) -> dict[int, int]:
+    """Location -> item of the not found hints whose item is in the world of `finder` and for `finder` itself: the
+    item cannot unlock its own location (blockers leave it out)."""
+    finder = st.slot if finder is None else finder
+    return {int(h["location"]): int(h["item"]) for h in st.hints
+            if h.get("finding_player") == finder and h.get("receiving_player") == finder and not h.get("found")}
+
+
 class HintsBoard:
     def __init__(self, service: Service) -> None:
         self.service = service
@@ -145,15 +153,18 @@ class HintsBoard:
         if task is None or task.done():
             self._tasks[name] = asyncio.create_task(self._logic_loop(name), name=f"hints-logic:{name}")
 
-    def _explain_for(self, name: str) -> set[int]:
-        """Hinted locations of the foreign slot `name`, from the hints of the tracked slots."""
+    def _explain_for(self, name: str) -> tuple[set[int], dict[int, int]]:
+        """Hinted locations of the foreign slot `name`, from the hints of the tracked slots, and the items of its own
+        hinted at them."""
         out: set[int] = set()
+        placed: dict[int, int] = {}
         for tracker in self.service.trackers.values():
             st = tracker.state
             finder = next((sid for sid, p in st.players.items() if p.get("name") == name), None)
             if finder is not None:
                 out |= hinted_locations(st, finder)
-        return out
+                placed.update(hinted_own_items(st, finder))
+        return out, placed
 
     async def _logic_loop(self, name: str) -> None:
         while name in self._dirty:
@@ -166,11 +177,12 @@ class HintsBoard:
             if st.status != "connected" or st.slot is None or not st.synced:
                 return
             session = self._session.get(name, 0)
+            explain, placed = self._explain_for(name)
             request = LogicRequest(slot_name=name, game=st.game, team=st.team, slot=st.slot, slot_data=st.slot_data,
                                    yaml=self.yaml_of(name, st.game), items=list(st.items), missing=set(st.missing),
                                    checked=set(st.checked), seed_name=st.seed_name,
                                    checksum=st.datapackage_checksums.get(st.game) or "",
-                                   explain=self._explain_for(name) & st.missing)
+                                   explain=explain & st.missing, placed=placed)
             started = time.perf_counter()
             try:
                 result = await self.service.logic_engine.compute(request)

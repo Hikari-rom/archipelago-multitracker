@@ -12,7 +12,7 @@ from .ap.tracker import SlotTracker
 from .config import RoomConfig, SlotConfig
 from .datapackage import DataPackageCache
 from .goals import GoalContext, describe as describe_goal, yaml_options
-from .hints import HintsBoard, hinted_locations
+from .hints import HintsBoard, hinted_locations, hinted_own_items
 from .history import History
 from .logic import LogicEngine, LogicRequest, LogicResult, NullLogicEngine
 from .logic.engine import go_mode_disabled
@@ -415,7 +415,8 @@ class Service:
                                    items=list(st.items), missing=set(st.missing), checked=set(st.checked),
                                    seed_name=st.seed_name,
                                    checksum=st.datapackage_checksums.get(st.game) or "",  # "": unknown (D12)
-                                   explain=hinted_locations(st) & st.missing, goal=self.goal_choice(name))
+                                   explain=hinted_locations(st) & st.missing, placed=hinted_own_items(st),
+                                   goal=self.goal_choice(name))
             self._explained[name] = request.explain
             started = time.perf_counter()
             try:

@@ -331,8 +331,9 @@ class SlotLogic:
             raise LogicUnavailable(YAML_NEEDED)
 
     def in_logic(self, items: list[dict[str, Any]], missing: set[int],
-                 explain: set[int] | None = None) -> dict[str, Any]:
-        """Locations of `missing` reachable with `items`, and what blocks the unreachable ones of `explain`.
+                 explain: set[int] | None = None, placed: dict[int, int] | None = None) -> dict[str, Any]:
+        """Locations of `missing` reachable with `items`, and what blocks the unreachable ones of `explain`
+        (`placed`: item id of the slot hinted at a location, which cannot unlock it).
 
         Same sweep as UT's `updateTracker`, with one difference: each received item gets the exact
         classification the server sent (NetworkItem.flags). UT only ORs the flags onto the default
@@ -400,7 +401,9 @@ class SlotLogic:
                        if isinstance(loc.address, int) and loc.address in explain and loc.address in missing
                        and loc.address not in done]
             if targets:
-                result["blockers"] = self.blockers(state, received, targets, start)
+                own = {loc: world.item_id_to_name[item] for loc, item in (placed or {}).items()
+                       if item in world.item_id_to_name}
+                result["blockers"] = self.blockers(state, received, targets, start, own)
         return result
 
     def goal_in_logic(self, state, missing: set[int]) -> bool | None:
@@ -478,8 +481,11 @@ class SlotLogic:
             self._pool_cache = Counter(names.get(i.code, i.name) for i in items if i.code is not None and i.advancement)
         return self._pool_cache
 
-    def blockers(self, state, received: list, targets: list, start: list | None = None) -> dict[int, dict[str, Any]]:
+    def blockers(self, state, received: list, targets: list, start: list | None = None,
+                 placed: dict[int, str] | None = None) -> dict[int, dict[str, Any]]:
         """What the slot lacks to reach each of `targets` (unreachable locations), among the items still to come.
+        One copy of the item hinted at a target (`placed`, an item of the slot itself) is not to come for that target:
+        it is behind it (Pokemon Black and White: the Quake Badge at Icirrus Gym, reached without it from the east).
 
         `single`: any one of `items` is enough. `set`: all of `items` ([name, count]) together, a minimal set
         (nothing in it can be dropped, counts as low as they go). `many`: not worked out within EXPLAIN_BUDGET.
@@ -488,7 +494,9 @@ class SlotLogic:
         """
         from collections import Counter
         have = self._counted(received, start or [])
-        key = (tuple(sorted(have.items())), tuple(sorted(int(t.address) for t in targets)))
+        placed = placed or {}
+        key = (tuple(sorted(have.items())), tuple(sorted(int(t.address) for t in targets)),
+               tuple(sorted(placed.items())))
         if self._blockers_cache is not None and self._blockers_cache[0] == key:
             return self._blockers_cache[1]
         mw, pid = self.core.multiworld, self.core.player_id
@@ -516,18 +524,19 @@ class SlotLogic:
                 trial.collect(item, True)
             trial.sweep_for_advancements(locations=events)
             for loc in targets:
-                if loc.can_reach(trial):
+                if (to_come[name] > 1 or placed.get(int(loc.address)) != name) and loc.can_reach(trial):
                     singles[int(loc.address)].append(name)
         for loc in targets:
             address = int(loc.address)
+            pool = to_come - Counter({placed[address]: 1}) if address in placed else to_come
             if singles[address]:
                 out[address] = {"kind": "single", "items": singles[address]}
             elif not finished:
                 out[address] = {"kind": "many"}
-            elif not reach(loc, to_come):
+            elif not reach(loc, pool):
                 out[address] = {"kind": "none"}
             else:
-                out[address] = self._minimal_set(loc, to_come, reach, deadline)
+                out[address] = self._minimal_set(loc, pool, reach, deadline)
         self._blockers_cache = (key, out)
         return out
 
@@ -928,7 +937,8 @@ class Worker:
         if isinstance(logic, Exception):
             return {"state": "error", "message": str(logic)[:400]}
         try:
-            result = logic.in_logic(req.get("items", []), set(req.get("missing", [])), set(req.get("explain", [])))
+            result = logic.in_logic(req.get("items", []), set(req.get("missing", [])), set(req.get("explain", [])),
+                                    {int(loc): int(item) for loc, item in (req.get("placed") or {}).items()})
         except Exception as exc:
             log.warning("logic update failed for %s: %s", name, traceback.format_exc())
             return {"state": "error", "message": f"{type(exc).__name__}: {exc}"[:400]}

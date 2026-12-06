@@ -113,3 +113,31 @@ def test_blockers_super_mario_64():
     assert blockers[names["BoB: Shoot to the Island in the Sky"]] == {"kind": "single", "items": ["Cannon Unlock BoB"]}
     assert blockers[names["CCM: Big Penguin Race"]] == {"kind": "set", "items": [["Power Star", 3]]}
     assert blockers[names["SL: Snowman's Big Head"]] == {"kind": "set", "items": [["Progressive Key", 2]]}
+
+
+def test_blockers_leave_out_the_item_hinted_at_the_location_itself():
+    """A location holding (by its hint) an item of its own slot cannot be unlocked by that item: Pokemon Black and
+    White's Quake Badge at Icirrus Gym showed "blocked by Quake Badge", the item of the check itself."""
+    from multitracker.logic.ut_worker import Worker, setup_ap
+    setup_ap()
+    from worlds.AutoWorld import AutoWorldRegister
+    world = AutoWorldRegister.world_types["Super Mario 64"]
+    names, items = world.location_name_to_id, world.item_name_to_id
+    island, race = names["BoB: Shoot to the Island in the Sky"], names["CCM: Big Penguin Race"]
+    req = {"op": "update", "slot_name": "SM64", "game": "Super Mario 64", "team": 0, "slot": 1, "slot_data": {},
+           "yaml": str(FIXTURES / "multi5" / "sm64.yaml"), "items": [], "missing": sorted(names.values()),
+           "checked": [], "explain": [island, race],
+           "placed": {str(island): items["Cannon Unlock BoB"], str(race): items["Power Star"]}}
+    res = Worker().handle(req)
+    assert res["state"] == "ok", res
+    blockers = {int(k): v for k, v in res["blockers"].items()}
+    assert blockers[island] == {"kind": "none"}  # the only Cannon Unlock BoB is the one at the location
+    assert blockers[race] == {"kind": "set", "items": [["Power Star", 3]]}  # other Power Stars can do
+
+
+def test_own_items_hinted_in_own_world():
+    from multitracker.hints import hinted_own_items
+    t = fake_tracker("Me_A", 1, [hint(1, 1, 100, item=5), hint(1, 2, 101), hint(1, 1, 102, found=True),
+                                 hint(3, 1, 500), hint(3, 3, 501, item=9)])
+    assert hinted_own_items(t.state) == {100: 5}
+    assert hinted_own_items(t.state, 3) == {501: 9}

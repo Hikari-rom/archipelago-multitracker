@@ -621,3 +621,15 @@ Conception : `docs/superpowers/specs/2026-11-07-go-mode-et-but-manuel-design.md`
 - Utilisé par le but d'AEMinecraft (`GoalContext.bulk`) : advancements validés autrement comptés à part, avec une note.
   Sans la room complète (option `room_dashboard`), rien n'est repéré et ces checks comptent.
 - Kills (kill_sanity) : ne comptent pas non plus pour le but (le mod ne compte que des advancements).
+
+## D44 — Ce qui bloque un indice ne compte pas l'item caché derrière (2026-12-06, signalé par Romain)
+- Constat : dans `romain_bw` (Pokemon Black and White, badges mélangés entre arènes), le Quake Badge est indiqué à
+  « Icirrus Gym - Badge reward ». La page Indices et les besoins du but affichaient ce check « bloqué par Quake Badge » :
+  vrai pour les règles (Route 6 → Chargestone Cave demande le Quake Badge), mais circulaire, et le vrai chemin restait
+  caché (par l'est : Route 16 → Marvelous Bridge avec Blue Card, Route 11 → Opelucid City avec Oak's Letter, Tubeline
+  Bridge avec Light/Dark Stone, puis Route 8 → Icirrus City). Pas d'erreur de logique de l'apworld ni de l'app.
+- Le serveur de l'app envoie au worker, avec les checks à expliquer, l'item que chaque indice met sur ce check quand
+  il est pour le même slot (`LogicRequest.placed`, `hinted_own_items`) : une copie de cet item est retirée des items
+  à venir pour ce check (seulement si c'est la seule copie à venir, l'item ne compte plus seul). Aucune donnée en plus
+  du hint lui-même (zéro spoiler).
+- Les indices d'un item pour un autre slot ne changent rien : leur item ne débloque pas ce monde-ci.
