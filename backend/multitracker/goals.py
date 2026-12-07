@@ -235,7 +235,9 @@ def balatro(c: GoalContext) -> Goal:
             "win_with_jokers_on_stake": 4, "beat_unique_decks": 5}.get(goal, goal)
     stake_n = int(c.opt("required_stake", None, 1) or 1)
     stake = BALATRO_STAKES[stake_n - 1] if 1 <= stake_n <= 8 else "White Stake"
-    checks = [m.groups() for m in (BALATRO_WIN.match(n) for n in c.checked) if m]
+    # an "Ante 8" check a collect or a release validated on the server is not a win: the mod only counts the runs won
+    checks = [m.groups() for m in (BALATRO_WIN.match(n) for n in c.checked - c.bulk) if m]
+    collected = [m.groups() for m in (BALATRO_WIN.match(n) for n in c.checked & c.bulk) if m]
     mod = balatro_mod_wins(c) if goal in (0, 3, 5) else None
     wins = checks if mod is None else mod
     decks = int(c.opt("decks_win_goal", "decks_win_goal", 0) or 0)
@@ -245,6 +247,10 @@ def balatro(c: GoalContext) -> Goal:
         g = Goal(c, f"Gagner avec {plural(decks, 'deck')}" + (f" en {stake} ou plus" if goal == 3 else ""))
         g.counter("Decks gagnants", len(counted(wins)), decks)
         lost = sorted(counted(checks) - counted(wins)) if mod is not None else []
+        skipped = len(counted(collected) - counted(wins) - counted(checks)) if mod is None else 0
+        if skipped:
+            g.note = (f"{skipped} {'autre deck a' if skipped == 1 else 'autres decks ont'} un « Ante 8 » validé par "
+                      "un collect : à gagner en jeu, le mod ne les compte pas.")
         if lost:
             g.note = (f"Le mod compte les victoires enregistrées dans son profil, pas les checks : "
                       f"{', '.join(lost)} {'a' if len(lost) == 1 else 'ont'} le check « Ante 8 » mais pas cette "

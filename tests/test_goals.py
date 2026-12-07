@@ -248,6 +248,26 @@ def test_balatro_profile_wins_as_a_mapping_and_falls_back_on_the_checks():
         assert _balatro(storage)["counters"][0]["current"] == 7
 
 
+def test_balatro_leaves_out_the_ante_8_checks_validated_by_a_collect():
+    # Other players' collects validated three "Ante 8" checks of a slot that never won a run (and whose mod saved no
+    # wins): the tab « But » showed 3 / 4 decks.
+    from multitracker.goals import describe
+    names = ["Yellow Deck Ante 8 White Stake", "Nebula Deck Ante 8 White Stake", "Black Deck Ante 8 Red Stake",
+             "Yellow Deck Ante 8 Red Stake", "Magic Deck Ante 6 Red Stake"]
+    c = _ctx("Balatro", {"goal": 0, "decks_win_goal": 4}, [], names)
+    c.bulk = set(names[:4])
+    for storage in ({}, {"balatro_deck_wins1_0": None}):
+        c.storage = storage
+        goal = describe(c)
+        assert goal["counters"] == [{"label": "Decks gagnants", "current": 0, "target": 4}]
+        assert goal["note"] == ("3 autres decks ont un « Ante 8 » validé par un collect : à gagner en jeu, "
+                                "le mod ne les compte pas.")
+    # with the mod's profile, a collected check is not a win the mod lost either
+    c.storage = {"balatro_deck_wins1_0": {"b_magic": {"wins": [1]}}}
+    goal = describe(c)
+    assert goal["counters"][0]["current"] == 1 and not goal.get("note")
+
+
 def test_tracker_reads_the_balatro_mod_wins_from_data_storage():
     import asyncio
     from multitracker.ap.tracker import SlotTracker

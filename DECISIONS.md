@@ -619,5 +619,8 @@ Conception : `docs/superpowers/specs/2026-11-07-go-mode-et-but-manuel-design.md`
   d'écart, venant d'au moins 3 mondes, est un collect. Rattrapage par le tracker web : au moins 10 mondes pour un même
   joueur dans une coupure de moins d'1 h (sur la room de Romain : un seul cas, le collect de Mathcroft-Music).
 - Utilisé par le but d'AEMinecraft (`GoalContext.bulk`) : advancements validés autrement comptés à part, avec une note.
+- Utilisé aussi par le but de Balatro (2026-12-07, signalé pour `ash_balatro` : 3 / 4 decks sans partie gagnée) :
+  quand le mod n'a pas de copie de ses victoires sur le serveur (`balatro_deck_wins…` absent ou `null`), le but
+  compte les « Ante 8 » cochés, mais plus ceux validés par un collect ou un release (note « à gagner en jeu »).
   Sans la room complète (option `room_dashboard`), rien n'est repéré et ces checks comptent.
 - Kills (kill_sanity) : ne comptent pas non plus pour le but (le mod ne compte que des advancements).
