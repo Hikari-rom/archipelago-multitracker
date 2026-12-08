@@ -283,10 +283,7 @@ apworlds:
     logic: true  # adapter: King Dice Chalice checks
   deep_rock_galactic:
     game: "Deep Rock Galactic"
-    source: github
-    repo: Cousinit117/Deep-Rock-Galactic-AP
-    tag: "0.20"
-    asset: "deep_rock_galactic.apworld"
+    source: user  # the 0.20 asset of Cousinit117/Deep-Rock-Galactic-AP was replaced upstream (2026-11-29), not the room's file any more: imported from each user's Archipelago
     logic: true
     needs_yaml: true  # adapter: locations removed with the global random
   dome_keeper:

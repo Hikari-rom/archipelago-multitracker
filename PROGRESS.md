@@ -47,7 +47,7 @@
    2026-11-25 : but AEMinecraft compté comme le mod (advancements faits en jeu : ni kills, ni checks validés par un
    collect ou un release, repérés par la room complète, D43).
    2026-12-07 : but Balatro, même règle : un « Ante 8 » validé par un collect n'est pas une victoire (ash_balatro
-   affichait 3 / 4 decks sans partie gagnée, D43) ; release v0.2.29 le 2026-12-08 avec les deux corrections de but.
+   affichait 3 / 4 decks sans partie gagnée, D43) ; release v0.2.30 le 2026-12-08 avec les deux corrections de but (v0.2.29 sans release : fichier 0.20 de Deep Rock Galactic remplacé sur GitHub, le jeu passe en `source: user`, D27).
 1. M0 à M19 faits (M11 vérifié sur la vraie room éveillée le 2026-10-11 ; M16 : page « Journal », logs en direct ;
    M17 : totaux, fil des items reçus, tri au choix, barres vert/bleu ; M18 : page « Objectifs » ; M19 : page
    « Historique », bouton maison, jeu actif choisi à la main, mode compact).

@@ -447,17 +447,7 @@ apworlds:
     source: github
     game: Cuphead
   deep_rock_galactic:
-    repo: Cousinit117/Deep-Rock-Galactic-AP
-    tag: '0.20'
-    published: '2026-09-02T20:54:51Z'
-    asset_pattern: deep_rock_galactic.apworld
-    asset: deep_rock_galactic.apworld
-    url: https://github.com/Cousinit117/Deep-Rock-Galactic-AP/releases/download/0.20/deep_rock_galactic.apworld
-    size: 45714
-    file: deep_rock_galactic.apworld
-    sha256: 6eca9694ea3eae0dec0c40854b122ec4f12fbb9a8f3c024b69ad54809838e549
-    downloaded_at: '2026-10-24T10:28:01+00:00'
-    source: github
+    source: user
     game: Deep Rock Galactic
   dome_keeper:
     repo: Arrcival/ArchipelagoDK
